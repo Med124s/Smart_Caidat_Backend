@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Sequence request_document -->
+    <changeSet id="00000000000024-seq" author="benyghil">
+        <createSequence sequenceName="request_document_sequence" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="00000000000022-request_document" author="benyghil">
+
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="request_document"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="request_document">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="public_id" type="${uuidType}">
+                <constraints nullable="false" unique="true"/>
+            </column>
+
+            <column name="type_document" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="description" type="varchar(1000)"/>
+
+            <column name="status" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="date_creation" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="date_validation" type="timestamp">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="motif" type="varchar(255)"/>
+
+            <column name="created_date" type="timestamp"/>
+
+            <column name="last_modified_date" type="timestamp"/>
+
+            <column name="citoyen_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="author_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="validator_id" type="bigint">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <!-- Foreign keys -->
+        <addForeignKeyConstraint constraintName="fk_request_document_citoyen"
+                                 baseTableName="request_document"
+                                 baseColumnNames="citoyen_id"
+                                 referencedTableName="citoyen"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint constraintName="fk_request_author"
+                                 baseTableName="request_document"
+                                 baseColumnNames="author_id"
+                                 referencedTableName="user"
+                                 referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+
+        <addForeignKeyConstraint constraintName="fk_request_validator"
+                                 baseTableName="request_document"
+                                 baseColumnNames="validator_id"
+                                 referencedTableName="user"
+                                 referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+    </changeSet>
+
+</databaseChangeLog>

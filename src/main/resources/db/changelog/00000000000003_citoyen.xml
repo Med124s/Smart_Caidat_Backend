@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Sequence citoyen -->
+    <changeSet id="00000000000010-seq" author="benyghil">
+        <createSequence sequenceName="citoyen_sequence" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- Table citoyen -->
+    <changeSet id="00000000000011-citoyen" author="benyghil">
+        <createTable tableName="citoyen">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="public_id" type="${uuidType}">
+                <constraints nullable="false" unique="true"/>
+            </column>
+
+            <column name="first_name" type="varchar(100)"/>
+            <column name="last_name" type="varchar(100)"/>
+            <column name="cin" type="varchar(20)">
+                <constraints unique="true"/>
+            </column>
+            <column name="idcs" type="varchar(30)">
+                <constraints unique="true"/>
+            </column>
+            <column name="phone" type="varchar(30)"/>
+            <column name="email" type="varchar(255)">
+                <constraints unique="true" nullable="true"/>
+            </column>
+            <column name="address" type="varchar(255)"/>
+            <column name="marital_status" type="varchar(20)"/>
+            <column name="gender" type="varchar(10)"/>
+            <column name="date_birth" type="date"/>
+            <column name="image_url" type="varchar(256)"/>
+            <column name="created_date" type="timestamp"/>
+            <column name="last_modified_date" type="timestamp"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

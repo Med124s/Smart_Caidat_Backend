@@ -1,0 +1,5 @@
+id;code;label
+1;ACTE_NAISSANCE;Acte de Naissance
+2;CARTE_IDENTITE;Carte Nationale d'Identité
+3;PASSEPORT;Passeport
+4;PERMIS_CONDUIRE;Permis de Conduire

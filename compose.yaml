@@ -1,0 +1,11 @@
+services:
+  postgres:
+    image: 'postgres:latest'
+    volumes:
+      - ~/volumes/smartcaidat/postgresql/:/var/lib/postgresql/data
+    environment:
+      - 'POSTGRES_USER=msied'
+      - 'POSTGRES_DB=caidat_msied_db'
+      - 'POSTGRES_PASSWORD=msied'
+    ports:
+      - "127.0.0.1:5433:5432"

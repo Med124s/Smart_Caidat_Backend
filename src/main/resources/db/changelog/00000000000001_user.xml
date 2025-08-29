@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Séquences -->
+    <changeSet id="00000000000001-category-seq" author="benyghil">
+        <createSequence sequenceName="category_sequence" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="00000000000002-archive-seq" author="benyghil">
+        <createSequence sequenceName="archive_document_sequence" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="00000000000003-document-seq" author="benyghil">
+        <createSequence sequenceName="document_sequence" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- Table archive_category -->
+    <changeSet id="00000000000004-category" author="benyghil">
+        <createTable tableName="archive_category">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="public_id" type="${uuidType}">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="name" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="text"/>
+            <column name="created_date" type="timestamp"/>
+            <column name="last_modified_date" type="timestamp"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Table archive_document -->
+    <changeSet id="00000000000005-archive-document" author="benyghil">
+        <createTable tableName="archive_document">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="public_id" type="${uuidType}">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="title_document" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="text"/>
+            <column name="owner_type" type="varchar(30)"/>
+            <column name="confidentiality" type="varchar(30)"/>
+            <column name="date_creation" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="category_id" type="bigint"/>
+            <column name="storage_location" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="citizen_owner_id" type="bigint"/>
+            <column name="author_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="timestamp"/>
+            <column name="last_modified_date" type="timestamp"/>
+        </createTable>
+
+        <!-- Clés étrangères -->
+        <addForeignKeyConstraint baseColumnNames="category_id"
+                                 baseTableName="archive_document"
+                                 constraintName="fk_category"
+                                 referencedColumnNames="id"
+                                 referencedTableName="archive_category"/>
+
+        <addForeignKeyConstraint baseColumnNames="author_id"
+                                 baseTableName="archive_document"
+                                 constraintName="fk_archive_author"
+                                 referencedColumnNames="id"
+                                 referencedTableName="user"/>
+    </changeSet>
+
+    <!-- Table document -->
+    <changeSet id="00000000000006-document" author="benyghil">
+        <createTable tableName="document">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="public_id" type="${uuidType}">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="file_name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="file_title" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mime_type" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="storage_type" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="archive_path" type="varchar(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="archive_fk" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="timestamp"/>
+            <column name="last_modified_date" type="timestamp"/>
+        </createTable>
+
+        <!-- Clé étrangère avec cascade delete -->
+        <addForeignKeyConstraint baseColumnNames="archive_fk"
+                                 baseTableName="document"
+                                 constraintName="fk_document_archive"
+                                 referencedColumnNames="id"
+                                 referencedTableName="archive_document"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>
