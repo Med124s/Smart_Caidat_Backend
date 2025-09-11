@@ -1,0 +1,68 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+          http://www.liquibase.org/xml/ns/dbchangelog
+          http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.17.xsd">
+
+    <!-- Séquence pour complaint -->
+    <changeSet id="1-create-complaint-sequence" author="benyghil">
+        <createSequence sequenceName="complaint_sequence" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- Table complaint -->
+    <changeSet id="2-create-complaint-table" author="benyghil">
+        <createTable tableName="complaint">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="public_id" type="uuid">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="title_complaint" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type_complaint" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reason" type="text"/>
+            <column name="priority" type="varchar(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="text"/>
+            <column name="date_creation" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_validation" type="timestamp"/>
+            <column name="citizen_owner_id" type="bigint"/>
+            <column name="author_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="assigned_id" type="bigint"/>
+        </createTable>
+
+        <!-- Foreign keys -->
+        <addForeignKeyConstraint baseTableName="complaint"
+                                 baseColumnNames="citizen_owner_id"
+                                 referencedTableName="citoyen"
+                                 referencedColumnNames="id"
+                                 constraintName="fk_complaint_citizen_owner"/>
+
+        <!-- FK vers user (auteur obligatoire) -->
+        <addForeignKeyConstraint baseColumnNames="author_id"
+                                 baseTableName="complaint"
+                                 constraintName="fk_complaint_author"
+                                 referencedColumnNames="id"
+                                 referencedTableName="user"/>
+
+        <!-- FK vers user (assignation optionnelle) -->
+        <addForeignKeyConstraint baseColumnNames="assigned_id"
+                                 baseTableName="complaint"
+                                 constraintName="fk_complaint_assigned"
+                                 referencedColumnNames="id"
+                                 referencedTableName="user"/>
+    </changeSet>
+</databaseChangeLog>

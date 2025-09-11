@@ -39,6 +39,9 @@ public class RequestDocumentEntity extends AbstractAuditingEntity<Long> {
     @Column(name = "date_validation", nullable = true)
     private Instant validationDate;
 
+    @Column(name = "document_url", length = 255)
+    private String documentUrl;
+
     @Column(name = "description",  length = 255)
     private String description;
     @ManyToOne(fetch = FetchType.LAZY)
@@ -60,7 +63,9 @@ public class RequestDocumentEntity extends AbstractAuditingEntity<Long> {
 
 
     public RequestDocumentEntity(Long id, UUID publicId, String type, ERequestDocumentStatus status, String motif,
-                                 Instant creationDate, Instant validationDate, String description, CitizenEntity citizen, UserEntity creator,
+                                 Instant creationDate, Instant validationDate,
+                                 String documentUrl,
+                                 String description, CitizenEntity citizen, UserEntity creator,
                                  UserEntity validator, Instant lastModifiedDate, Instant createdDate) {
         this.id = id;
         this.publicId = publicId;
@@ -69,6 +74,7 @@ public class RequestDocumentEntity extends AbstractAuditingEntity<Long> {
         this.motif = motif;
         this.creationDate = creationDate;
         this.validationDate = validationDate;
+        this.documentUrl = documentUrl;
         this.citizen = citizen;
         this.creator = creator;
         this.validator = validator;
@@ -82,55 +88,24 @@ public class RequestDocumentEntity extends AbstractAuditingEntity<Long> {
     }
 
     public static RequestDocument to(RequestDocumentEntity entity) {
-            if (entity == null) {
-                return null;
-            }
-            return RequestDocumentBuilder.requestDocument()
-                    .dbId(entity.getId())
-                    .publicId(new RequestDocumentPublicId(entity.getPublicId()))
-                    .type(new RequestDocumentType(entity.getType()))
-                    .status(new RequestDocumentStatus(entity.getStatus()))
-                    .motif(new RequestDocumentMotif(entity.getMotif()))
-                    .creationDocumentDate(entity.getCreationDate() != null ? new RequestDocumentCreationDate(entity.getCreationDate()) : null)
-                    .validationDate(entity.getValidationDate() != null ? new RequestDocumentValidationDate(entity.getValidationDate()) : null)
-                    .description(entity.getDescription()!=null ? new RequestDocumentDescription(entity.getDescription()):null)
-                    .citizen(entity.getCitizen() != null ? CitizenEntity.to(entity.getCitizen()) : null)          // méthode à définir dans Citizen
-                    .creator(entity.getCreator() != null ? UserEntity.toDomain(entity.getCreator()) : null)             // méthode à définir dans User
-                    .validator(entity.getValidator() != null ? UserEntity.toDomain(entity.getValidator()) : null)       // idem
-                    .build();
-
-//        RequestBuilder requestBuilder = RequestBuilder.request();
-//
-//        if (requestDocumentEntity.motif != null) {
-//            requestBuilder.motif(new RequestDocumentMotif(requestDocumentEntity.getMotif()));
-//        }
-//        if (requestDocumentEntity.status != null) {
-//            requestBuilder.status(new RequestDocumentStatus(requestDocumentEntity.getStatus()));
-//        }
-//        if (requestDocumentEntity.creationDate != null) {
-//            requestBuilder.creationDocumentDate(new RequestDocumentCreationDate(requestDocumentEntity.getCreationDate()));
-//        }
-//        if (requestDocumentEntity.trackingNumber != null) {
-//            requestBuilder.trackingNumber(new RequestDocumentTrackingNumber(requestDocumentEntity.getTrackingNumber()));
-//        }
-//        if (requestDocumentEntity.citizen != null) {
-//            requestBuilder.citizen(CitizenEntity.to(requestDocumentEntity.getCitizen()));
-//        }
-//        if (requestDocumentEntity.creator != null) {
-//            requestBuilder.creator(UserEntity.toDomain(requestDocumentEntity.getCreator()));
-//        }
-//        return requestBuilder
-//                .dbId(requestDocumentEntity.getId())
-//                .publicId(new RequestDocumentPublicId(requestDocumentEntity.getPublicId()))
-//                .type(new RequestDocumentType(requestDocumentEntity.getType()))
-//                .validator(UserEntity.toDomain(requestDocumentEntity.getValidator()))
-//                .validationDate(new RequestDocumentValidationDate(requestDocumentEntity.getValidationDate()))
-//                .build();
+        if (entity == null) {
+            return null;
+        }
+        return RequestDocumentBuilder.requestDocument()
+                .dbId(entity.getId())
+                .publicId(new RequestDocumentPublicId(entity.getPublicId()))
+                .type(new RequestDocumentType(entity.getType()))
+                .status(new RequestDocumentStatus(entity.getStatus()))
+                .motif(entity.getMotif() != null ? new RequestDocumentMotif(entity.getMotif()) : null)
+                .creationDocumentDate(entity.getCreationDate() != null ? new RequestDocumentCreationDate(entity.getCreationDate()) : null)
+                .validationDate(entity.getValidationDate() != null ? new RequestDocumentValidationDate(entity.getValidationDate()) : null)
+                .documentUrl(entity.getDocumentUrl() != null ? new RequestDocumentUrl(entity.getDocumentUrl()) : null) // ✅ null check
+                .description(entity.getDescription() != null ? new RequestDocumentDescription(entity.getDescription()) : null)
+                .citizen(entity.getCitizen() != null ? CitizenEntity.to(entity.getCitizen()) : null)
+                .creator(entity.getCreator() != null ? UserEntity.toDomain(entity.getCreator()) : null)
+                .validator(entity.getValidator() != null ? UserEntity.toDomain(entity.getValidator()) : null)
+                .build();
     }
-
-
-
-
 
     public static RequestDocumentEntity from(RequestDocument request) {
         return RequestDocumentEntityBuilder.requestDocumentEntity()
@@ -138,12 +113,13 @@ public class RequestDocumentEntity extends AbstractAuditingEntity<Long> {
                 .publicId(request.getPublicId().value())
                 .type(request.getType().value())
                 .status(ERequestDocumentStatus.valueOf(request.getStatus().value().name()))
-                .motif(request.getMotif().value())
-                .creationDate(request.getCreationDocumentDate().value())
+                .motif(request.getMotif() != null ? request.getMotif().value() : null)
+                .creationDate(request.getCreationDocumentDate() != null ? request.getCreationDocumentDate().value() : null)
                 .validationDate(request.getValidationDate() != null ? request.getValidationDate().value() : null)
-                .description(request.getDescription()!=null ? request.getDescription().value() : null)
-                .citizen(CitizenEntity.from(request.getCitizen()))
-                .creator(UserEntity.from(request.getCreator()))
+                .documentUrl(request.getDocumentUrl() != null ? request.getDocumentUrl().value() : null) // ✅ null check
+                .description(request.getDescription() != null ? request.getDescription().value() : null)
+                .citizen(request.getCitizen() != null ? CitizenEntity.from(request.getCitizen()) : null)
+                .creator(request.getCreator() != null ? UserEntity.from(request.getCreator()) : null)
                 .validator(request.getValidator() != null ? UserEntity.from(request.getValidator()) : null)
                 .build();
     }
@@ -176,6 +152,14 @@ public class RequestDocumentEntity extends AbstractAuditingEntity<Long> {
     public ERequestDocumentStatus getStatus() {
         return status;
     }
+    public String getDocumentUrl() {
+        return documentUrl;
+    }
+
+    public void setDocumentUrl(String documentUrl) {
+        this.documentUrl = documentUrl;
+    }
+
 
     public void setStatus(ERequestDocumentStatus status) {
         this.status = status;

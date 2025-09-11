@@ -1,5 +1,6 @@
 package net.benyghil.smartcaidatbackend.document.request.infrastructure.secondary.repository;
 
+import net.benyghil.smartcaidatbackend.citizen.infrastructure.secondary.entity.CitizenEntity;
 import net.benyghil.smartcaidatbackend.document.request.infrastructure.secondary.entity.ERequestDocumentStatus;
 import net.benyghil.smartcaidatbackend.document.request.infrastructure.secondary.entity.RequestDocumentEntity;
 import org.springframework.data.domain.Page;
@@ -9,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,5 +34,5 @@ public interface JpaRequestRepository extends JpaRepository<RequestDocumentEntit
 
 """)
     Page<RequestDocumentEntity> search(Pageable pageable, @Param("query") String query);
-
+    List<RequestDocumentEntity> findByPublicIdIn(List<UUID> publicIds);
 }

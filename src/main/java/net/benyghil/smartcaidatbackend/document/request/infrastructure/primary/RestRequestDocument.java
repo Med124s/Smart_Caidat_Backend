@@ -19,12 +19,16 @@ public record RestRequestDocument(
         String motif,
         Instant creationDate,
         UUID citizenPublicId,
+        String citizenCin,
         UUID creatorPublicId,
+        String creatorFullName,
         UUID validatorPublicId,
+        String documentUrl,
         Instant validationDate,
         String description
 )
 {
+
 
     public static RestRequestDocument from(RequestDocument requestDocument) {
         if (requestDocument == null) {
@@ -40,8 +44,11 @@ public record RestRequestDocument(
                         ? requestDocument.getCreationDocumentDate().value()
                         : Instant.now())
                 .citizenPublicId(requestDocument.getCitizen() != null ? requestDocument.getCitizen().getPublicId().value() : null)
+                .citizenCin(requestDocument.getCitizen() != null ? requestDocument.getCitizen().getCin().value() : null)
                 .creatorPublicId(requestDocument.getCreator() != null ? requestDocument.getCreator().getUserPublicId().value() : null)
+                .creatorFullName(requestDocument.getCreator() != null ? requestDocument.getCreator().getLastName().value() + " " + requestDocument.getCreator().getFirstname().value() : null)
                 .validatorPublicId(requestDocument.getValidator() != null ? requestDocument.getValidator().getUserPublicId().value() : null)
+                .documentUrl(requestDocument.getDocumentUrl() != null ? requestDocument.getDocumentUrl().value() : null)
                 .validationDate(requestDocument.getValidationDate() != null ? requestDocument.getValidationDate().value() : null)
                 .description(requestDocument.getDescription() != null ? requestDocument.getDescription().value() : null)
                 .build();
@@ -59,12 +66,15 @@ public record RestRequestDocument(
         if (restRequestDocument.validatorPublicId() != null) {
             requestDocumentBuilder.validator(User.withPublicId(restRequestDocument.validatorPublicId,userRepository));
         }
+        if (restRequestDocument.documentUrl() != null) {
+            requestDocumentBuilder.documentUrl(new RequestDocumentUrl(restRequestDocument.documentUrl));
+        }
 
 
         return requestDocumentBuilder
                 .publicId(restRequestDocument.publicId() != null ? new RequestDocumentPublicId(restRequestDocument.publicId()) : null)
                 .type(restRequestDocument.type() != null ? new RequestDocumentType(restRequestDocument.type()) : null)
-                .status(restRequestDocument.status() != null ? restRequestDocument.status() : new RequestDocumentStatus(ERequestDocumentStatus.PENDING)) // par défaut PENDING                .attachments(restRequestDocument.attachments() != null ? new RequestDocumentAttachments(restRequestDocument.attachments()) : null)
+                .status(restRequestDocument.status() != null ? restRequestDocument.status() : new RequestDocumentStatus(ERequestDocumentStatus.PENDING)) // par défaut PENDING                .attachments(restRequestDocument.attachments() != null ? new RequestDocumentUrl(restRequestDocument.attachments()) : null)
                 .motif(restRequestDocument.motif() != null ? new RequestDocumentMotif(restRequestDocument.motif()) : null)
                 .creationDocumentDate( restRequestDocument.creationDate() != null
                         ? new RequestDocumentCreationDate(restRequestDocument.creationDate())
@@ -72,8 +82,30 @@ public record RestRequestDocument(
                 .citizen(Citizen.withPublicId(restRequestDocument.citizenPublicId(),citizenRepository))
                 .creator(User.withPublicId(restRequestDocument.creatorPublicId,userRepository))
                 .validationDate(restRequestDocument.validationDate() != null ? new RequestDocumentValidationDate(restRequestDocument.validationDate()) : null)
+                .documentUrl(restRequestDocument.documentUrl() != null ? new RequestDocumentUrl(restRequestDocument.documentUrl()) : null)
                 .description(restRequestDocument.description() != null ? new RequestDocumentDescription(restRequestDocument.description()) : null)
-
                 .build();
     }
+
+    public static RequestDocument update(RestRequestDocument restRequestDocument, String documentUrl,
+                                         CitizenRepository citizenRepository,
+                                         UserRepository userRepository){
+        RequestDocumentBuilder requestDocumentBuilder = RequestDocumentBuilder.requestDocument();
+        return requestDocumentBuilder
+                .publicId(restRequestDocument.publicId() != null ? new RequestDocumentPublicId(restRequestDocument.publicId()) : null)
+                .type(restRequestDocument.type() != null ? new RequestDocumentType(restRequestDocument.type()) : null)
+                .status(restRequestDocument.status() != null ? restRequestDocument.status() : new RequestDocumentStatus(ERequestDocumentStatus.PENDING)) // par défaut PENDING                .attachments(restRequestDocument.attachments() != null ? new RequestDocumentUrl(restRequestDocument.attachments()) : null)
+                .motif(restRequestDocument.motif() != null ? new RequestDocumentMotif(restRequestDocument.motif()) : null)
+                .creationDocumentDate( restRequestDocument.creationDate() != null
+                        ? new RequestDocumentCreationDate(restRequestDocument.creationDate())
+                        : new RequestDocumentCreationDate(Instant.now()))
+                .citizen(Citizen.withPublicId(restRequestDocument.citizenPublicId(),citizenRepository))
+                .creator(User.withPublicId(restRequestDocument.creatorPublicId,userRepository))
+                .validationDate(restRequestDocument.validationDate() != null ? new RequestDocumentValidationDate(restRequestDocument.validationDate()) : null)
+                .documentUrl(restRequestDocument.documentUrl() != null ? new RequestDocumentUrl(documentUrl) : null)
+                .description(restRequestDocument.description() != null ? new RequestDocumentDescription(restRequestDocument.description()) : null)
+                .build();
+    }
+
+
 }

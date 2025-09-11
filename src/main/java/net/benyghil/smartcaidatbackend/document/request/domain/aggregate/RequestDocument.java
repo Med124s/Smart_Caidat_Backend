@@ -21,6 +21,7 @@ public class RequestDocument {
     private Citizen citizen;
     private User creator;
     private User validator;
+    private RequestDocumentUrl documentUrl;
     private RequestDocumentValidationDate validationDate;
     private RequestDocumentDescription description;
 
@@ -29,6 +30,7 @@ public class RequestDocument {
                            RequestDocumentMotif motif,
                            RequestDocumentCreationDate creationDocumentDate,
                            Citizen citizen, User creator, User validator,
+                           RequestDocumentUrl documentUrl,
                            RequestDocumentValidationDate validationDate,
                            RequestDocumentDescription description) {
 
@@ -42,6 +44,7 @@ public class RequestDocument {
         this.citizen = citizen;
         this.creator = creator;
         this.validator = validator;
+        this.documentUrl = documentUrl;
         this.validationDate = validationDate;
         this.description = description;
 
@@ -68,6 +71,9 @@ public class RequestDocument {
         this.creator = requestDocument.creator;
         this.validator = requestDocument.validator;
         this.validationDate = requestDocument.validationDate;
+        this.documentUrl = requestDocument.documentUrl;
+        this.description = requestDocument.getDescription();
+
     }
 
     public void updateStatusRequest(RequestDocumentStatus status) {
@@ -99,7 +105,13 @@ public class RequestDocument {
     public void setPublicId(RequestDocumentPublicId publicId) {
         this.publicId = publicId;
     }
+    public RequestDocumentUrl getDocumentUrl() {
+        return documentUrl;
+    }
 
+    public void setDocumentUrl(RequestDocumentUrl documentUrl) {
+        this.documentUrl = documentUrl;
+    }
     public RequestDocumentType getType() {
         return type;
     }

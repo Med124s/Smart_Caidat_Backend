@@ -17,7 +17,8 @@ public class SecurityConfiguration {
 public SecurityFilterChain configure(HttpSecurity http) throws Exception {
     http.authorizeHttpRequests(authorize ->
                     authorize.requestMatchers(HttpMethod.POST, "/register").permitAll() // 👈 autoriser l'inscription
-                    .requestMatchers(HttpMethod.DELETE, "/bulk").permitAll()
+                            .requestMatchers(HttpMethod.DELETE, "/bulk").permitAll()
+                            .requestMatchers("api/requests/uploads/**").permitAll()
             .requestMatchers("/api/**").authenticated()
             .anyRequest().permitAll())
             .csrf(AbstractHttpConfigurer::disable)

@@ -13,5 +13,8 @@
   <include file="/db/changelog/00000000000000_init.xml" relativeToChangelogFile="false"/>
   <include file="/db/changelog/00000000000001_user.xml" relativeToChangelogFile="false"/>
   <include file="/db/changelog/00000000000003_citoyen.xml" relativeToChangelogFile="false"/>
-  <include file="/db/changelog/0000000000002_request_document.xml" relativeToChangelogFile="false"/>
+  <include file="/db/changelog/0000000000003_request_document.xml" relativeToChangelogFile="false"/>
+  <include file="/db/changelog/00000000000001_complaint.xml" relativeToChangelogFile="false"/>
+  <include file="/db/changelog/0000000000003_tasks.xml" relativeToChangelogFile="false"/>
+
 </databaseChangeLog>

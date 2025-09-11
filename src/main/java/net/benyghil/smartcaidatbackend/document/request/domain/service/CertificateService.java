@@ -1,97 +1,104 @@
 package net.benyghil.smartcaidatbackend.document.request.domain.service;
 
+import com.lowagie.text.*;
+import com.lowagie.text.pdf.PdfWriter;
 import net.benyghil.smartcaidatbackend.citizen.domain.aggregate.Citizen;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDPage;
-import org.apache.pdfbox.pdmodel.PDPageContentStream;
-import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import net.benyghil.smartcaidatbackend.document.request.domain.aggregate.RequestDocument;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.time.LocalDate;
 
 @Service
 public class CertificateService {
 
-    public byte[] generateLifeCertificate(Citizen citizen) {
-        try (PDDocument doc = new PDDocument();
-             ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+    public byte[] generateLifeCertificate(Citizen citizen, RequestDocument request, String qrVerifyUrl) {
+        try (var baos = new ByteArrayOutputStream()) {
+            var doc = new Document(PageSize.A4, 50, 50, 60, 60);
+            var writer = PdfWriter.getInstance(doc, baos);
+            doc.open();
 
-            PDPage page = new PDPage(PDRectangle.A4);
-            doc.addPage(page);
+            // ======= Logo =======
+            try {
+                Image logo = Image.getInstance(getClass().getResource("/static/logo_ma.png"));
+                logo.scaleToFit(80, 80);
+                logo.setAlignment(Image.ALIGN_CENTER);
+                doc.add(logo);
+            } catch (Exception ex) {
+                System.out.println("⚠️ Impossible de charger le logo : " + ex.getMessage());
+            }
 
-            PDPageContentStream content = new PDPageContentStream(doc, page);
+            doc.add(new Paragraph("\n"));
+            // ======= En-tête officiel =======
+            Paragraph header = new Paragraph(
+                    "Royaume du Maroc\n" +
+                            "Ministère de l'Intérieur\n" +
+                            "Commandement et cercle l'msied",
+                    FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, Font.BOLD)
+            );
+            header.setAlignment(Element.ALIGN_CENTER);
+            doc.add(header);
 
-            // ---- Header ----
-            content.beginText();
-            content.setFont(PDType1Font.HELVETICA_BOLD, 14);
-            content.newLineAtOffset(200, 800);
-            content.showText("ROYAUME DU MAROC");
-            content.endText();
+            doc.add(new Paragraph("\n"));
 
-            content.beginText();
-            content.setFont(PDType1Font.HELVETICA_BOLD, 12);
-            content.newLineAtOffset(180, 780);
-            content.showText("Province de Tan-Tan");
-            content.endText();
+            // ======= Titre =======
+            Paragraph title = new Paragraph("CERTIFICAT DE VIE",
+                    FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16));
+            title.setAlignment(Element.ALIGN_CENTER);
+            doc.add(title);
 
-            content.beginText();
-            content.setFont(PDType1Font.HELVETICA_BOLD, 12);
-            content.newLineAtOffset(160, 760);
-            content.showText("Cercle de Msied - Caïdat de Msied");
-            content.endText();
+            doc.add(new Paragraph("\n"));
 
-            // ---- Title ----
-            content.beginText();
-            content.setFont(PDType1Font.HELVETICA_BOLD, 16);
-            content.newLineAtOffset(230, 720);
-            content.showText("CERTIFICAT DE VIE");
-            content.endText();
+            // ======= Contenu =======
+            //String bodyTextAr = "يشهد قائد قيادة لمسيد أن المواطن (ة) المذكور (ة) أسفله هو (هي) على قيد الحياة إلى غاية تاريخ اليوم:\n\n";
+            String bodyTextFr = "Le soussigné, le Caïd de la Caïdat Msied, certifie que la personne ci-après est en vie à la date de délivrance :\n\n";
 
-            // ---- Body ----
-            content.beginText();
-            content.setFont(PDType1Font.HELVETICA, 12);
-            content.setLeading(18f);
-            content.newLineAtOffset(80, 670);
+            Paragraph body = new Paragraph(
+                     bodyTextFr
+                            + "Nom/Prénom : " + citizen.getLastName().value() + " " + citizen.getFirstname().value() + "\n"
+                            + "CIN : " + (citizen.getCin().value() != null ? citizen.getCin().value() : "-") + "\n"
+                            + "Date de naissance : " + (citizen.getDateBirth().value() != null ? citizen.getDateBirth().value() : "-") + "\n"
+                            + "Adresse : " + (citizen.getAddress().value() != null ? citizen.getAddress().value() : "-") + "\n\n"
+                           // + "حرر بلمسيد في : " + LocalDate.now() + "\n"
+                            + "Fait à Msied, le : " + LocalDate.now() + "\n\n",
+                    FontFactory.getFont(FontFactory.HELVETICA, 11)
+            );
+            doc.add(body);
 
-            content.showText("Le Caïd de la Caïdat de Msied, Cercle de Msied, Province de Tan-Tan,");
-            content.newLine();
-            content.showText("certifie que :");
-            content.newLine();
-            content.showText("Nom et prénom : " + citizen.getFirstname()+" "+citizen.getLastName());
-            content.newLine();
-            content.showText("CIN : " + citizen.getCin());
-            content.newLine();
-            content.showText("Date de naissance : " + citizen.getDateBirth());
-            content.newLine();
-            content.showText("Adresse : " + citizen.getAddress());
-            content.newLine();
-            content.newLine();
-            content.showText("Est vivant(e) à la date du " + LocalDate.now() + ".");
-            content.newLine();
-            content.newLine();
-            content.showText("En foi de quoi, le présent certificat lui est délivré pour servir et valoir ce que de droit.");
-            content.newLine();
-            content.newLine();
-            content.showText("Fait à Msied, le " + LocalDate.now());
-            content.endText();
+            // ======= QR Code =======
+            if (qrVerifyUrl != null) {
+                var matrix = new com.google.zxing.qrcode.QRCodeWriter()
+                        .encode(qrVerifyUrl, com.google.zxing.BarcodeFormat.QR_CODE, 160, 160);
+                var img = toImage(matrix);
+                var qr = Image.getInstance(img, null);
+                qr.setAlignment(Image.ALIGN_RIGHT);
+                doc.add(qr);
+            }
 
-            // ---- Footer: Signature ----
-            content.beginText();
-            content.setFont(PDType1Font.HELVETICA_BOLD, 12);
-            content.newLineAtOffset(350, 200);
-            content.showText("Cachet et Signature");
-            content.endText();
+            // ======= Footer (Signature) =======
+            Paragraph footer = new Paragraph(
+                    "Cachet et Signature du Caïd de Msied",
+                    FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 10)
+            );
+            footer.setSpacingBefore(40f);
+            footer.setAlignment(Element.ALIGN_LEFT);
+            doc.add(footer);
 
-            content.close();
-
-            doc.save(baos);
+            doc.close();
+            writer.close();
             return baos.toByteArray();
 
-        } catch (IOException e) {
-            throw new RuntimeException("Erreur lors de la génération du certificat", e);
+        } catch (Exception e) {
+            throw new RuntimeException("Erreur génération certificat de vie", e);
         }
+    }
+
+    private static java.awt.Image toImage(com.google.zxing.common.BitMatrix matrix) {
+        int w = matrix.getWidth(), h = matrix.getHeight();
+        var image = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        for (int x = 0; x < w; x++)
+            for (int y = 0; y < h; y++)
+                image.setRGB(x, y, matrix.get(x, y) ? 0x000000 : 0xFFFFFF);
+        return image;
     }
 }

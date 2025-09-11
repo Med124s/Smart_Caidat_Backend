@@ -1,6 +1,7 @@
 package net.benyghil.smartcaidatbackend.document.request.infrastructure.secondary.repository;
 
 import net.benyghil.smartcaidatbackend.citizen.domain.vo.CitizenPublicId;
+import net.benyghil.smartcaidatbackend.citizen.infrastructure.secondary.entity.CitizenEntity;
 import net.benyghil.smartcaidatbackend.document.request.domain.aggregate.RequestDocument;
 import net.benyghil.smartcaidatbackend.document.request.domain.repository.RequestRepository;
 import net.benyghil.smartcaidatbackend.document.request.domain.vo.RequestDocumentPublicId;
@@ -15,6 +16,8 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Repository
 public class SpringDataRequestDocRepository implements RequestRepository {
@@ -77,8 +80,17 @@ public class SpringDataRequestDocRepository implements RequestRepository {
 
     @Override
     public List<RequestDocument> getAllByPublicIds(Set<RequestDocumentPublicId> requestPublicIds) {
-        return List.of();
+        List<UUID> uuids = requestPublicIds.stream()
+                .map(RequestDocumentPublicId::value)
+                .toList();
+
+        return jpaRequestRepository
+                .findByPublicIdIn(uuids)
+                .stream()
+                .map(RequestDocumentEntity::to)
+                .collect(Collectors.toList());
     }
+
     @Override
     public void delete(RequestDocument requestDocument) {
         jpaRequestRepository.delete(RequestDocumentEntity.from(requestDocument));

@@ -1,16 +1,22 @@
 package net.benyghil.smartcaidatbackend.document.request.domain.service;
+import net.benyghil.smartcaidatbackend.citizen.domain.aggregate.Citizen;
+import net.benyghil.smartcaidatbackend.citizen.domain.vo.CitizenPublicId;
 import net.benyghil.smartcaidatbackend.document.request.domain.aggregate.RequestDocument;
 import net.benyghil.smartcaidatbackend.document.request.domain.repository.RequestRepository;
+import net.benyghil.smartcaidatbackend.document.request.domain.vo.RequestDocumentPublicId;
 import net.benyghil.smartcaidatbackend.document.request.domain.vo.RequestDocumentStatus;
 import net.benyghil.smartcaidatbackend.document.request.domain.vo.RequestDocumentValidationDate;
 import net.benyghil.smartcaidatbackend.document.request.infrastructure.secondary.entity.ERequestDocumentStatus;
 import net.benyghil.smartcaidatbackend.document.request.infrastructure.secondary.entity.NotificationEntity;
+import net.benyghil.smartcaidatbackend.shared.error.domain.Assert;
 import net.benyghil.smartcaidatbackend.user.domain.aggregate.User;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class RequestDocumentCRUD {
 
@@ -35,8 +41,15 @@ public class RequestDocumentCRUD {
         return requestRepository.save(requestDocument);
     }
 
-    public void deleteCitizensByPublicIds(List<UUID> publicIds) {
-        System.out.println(publicIds);
+    public void deleteRequestsByPublicIds(List<UUID> publicIds) {
+        Assert.notNull("publicIds", publicIds);
+        Set<RequestDocumentPublicId> requestDocumentPublicIds = publicIds.stream()
+                .map(RequestDocumentPublicId::new)
+                .collect(Collectors.toSet());
+        List<RequestDocument> requestDocuments = requestRepository.getAllByPublicIds(requestDocumentPublicIds);
+        for (RequestDocument requestDocument : requestDocuments) {
+            requestRepository.delete(requestDocument);
+        }
     }
 
     public RequestDocument createRequest(RequestDocument request) {
