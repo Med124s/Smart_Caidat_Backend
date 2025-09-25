@@ -1,4 +1,6 @@
 package net.benyghil.smartcaidatbackend.user.infrastructure.primary;
+import net.benyghil.smartcaidatbackend.citizen.infrastructure.primary.RestCitizen;
+import net.benyghil.smartcaidatbackend.citizen.infrastructure.primary.RestCitizenBuilder;
 import net.benyghil.smartcaidatbackend.user.domain.aggregate.User;
 import net.benyghil.smartcaidatbackend.user.domain.aggregate.UserBuilder;
 import net.benyghil.smartcaidatbackend.user.domain.vo.*;
@@ -29,6 +31,16 @@ public record RestUser(UUID publicId,
                 .publicId(user.getUserPublicId().value())
                 .authorities(RestAuthority.fromSet(user.getAuthorities()))
                 //.password(user.getPassword().value())
+                .build();
+    }
+
+    public RestUser withImageUrl(String newImageUrl) {
+        return RestUserBuilder.restUser()
+                .publicId(this.publicId)
+                .firstName(this.firstName)
+                .lastName(this.lastName)
+                .email(this.email)
+                .imageUrl(newImageUrl)
                 .build();
     }
 

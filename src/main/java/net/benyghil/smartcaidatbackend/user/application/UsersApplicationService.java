@@ -102,7 +102,7 @@ public class UsersApplicationService {
     @Transactional
     //@ROLE_ADMIN
     public void updateUser(User user) {
-        System.out.println("Tentative de mise à jour du user avec publicId: " + user.getUserPublicId());
+        System.out.println(user.getPassword());
         userCRUD.updateUserInKeycloakAndDb(user);
     }
     @Transactional

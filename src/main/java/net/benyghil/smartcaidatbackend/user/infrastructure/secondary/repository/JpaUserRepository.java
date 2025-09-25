@@ -16,9 +16,15 @@ import java.util.UUID;
 public interface JpaUserRepository extends JpaRepository<UserEntity, Long> {
 
     Optional<UserEntity> findByEmail(String email);
-    @Query("SELECT user FROM UserEntity user WHERE lower(user.lastName) LIKE lower(concat('%', :query, '%')) " +
-            "OR lower(user.firstName) LIKE lower(concat('%', :query, '%'))")
+    @Query("""
+    SELECT user 
+    FROM UserEntity user 
+    WHERE lower(user.lastName) LIKE lower(concat('%', :query, '%')) 
+       OR lower(user.firstName) LIKE lower(concat('%', :query, '%'))
+    ORDER BY user.createdDate DESC
+""")
     Page<UserEntity> search(Pageable pageable, String query);
+
 
     List<UserEntity> findByPublicIdIn(List<UUID> publicIds);
 

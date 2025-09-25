@@ -1,9 +1,14 @@
 package net.benyghil.smartcaidatbackend.user.infrastructure.primary;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import net.benyghil.smartcaidatbackend.citizen.domain.aggregate.Citizen;
+import net.benyghil.smartcaidatbackend.citizen.infrastructure.primary.RestCitizen;
+import net.benyghil.smartcaidatbackend.complaints.infrastructure.secondary.dto.ComplaintDTO;
 import net.benyghil.smartcaidatbackend.user.application.UsersApplicationService;
 import net.benyghil.smartcaidatbackend.user.domain.aggregate.User;
 import net.benyghil.smartcaidatbackend.user.domain.service.UserCRUD;
 import net.benyghil.smartcaidatbackend.user.domain.vo.UserPublicId;
+import net.benyghil.smartcaidatbackend.wire.images.service.ImageUploaderService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -27,10 +32,11 @@ public class UsersResource {
     private static final String ROLE_ADMIN = "ROLE_ADMIN";
     private final UsersApplicationService usersApplicationService;
     private final UserCRUD userCRUD;
-
-    public UsersResource(UsersApplicationService usersApplicationService, UserCRUD userCRUD) {
+    private final ImageUploaderService imageUploaderService;
+    public UsersResource(UsersApplicationService usersApplicationService, UserCRUD userCRUD, ImageUploaderService imageUploaderService) {
         this.usersApplicationService = usersApplicationService;
         this.userCRUD = userCRUD;
+        this.imageUploaderService = imageUploaderService;
     }
 
     @GetMapping("/get-authenticated-user")
@@ -51,27 +57,27 @@ public class UsersResource {
 //                .toList();
 //        return ResponseEntity.ok(searchResults);
 //    }
-    @GetMapping("/search")
-    public ResponseEntity<Map<String, Object>> search(Pageable pageable, @RequestParam String query) {
 
-        Page<User> page = usersApplicationService.search(pageable, query);
-        System.out.println("------ ------");
-        System.out.println(pageable);
-        System.out.println("------ ------");
+
+
+
+
+
+
+    @GetMapping("/search")
+    public ResponseEntity<Map<String, Object>> search(Pageable pageable, @RequestParam String keyword) {
+
+        Page<User> page = usersApplicationService.search(pageable, keyword);
 
         List<RestSearchUser> users = page.getContent().stream()
                 .map(RestSearchUser::from)
                 .collect(Collectors.toList());
 
         Map<String, Object> response = new HashMap<>();
-        response.put("users", users);
+        response.put("data", users);
         response.put("currentPage", page.getNumber());
         response.put("totalItems", page.getTotalElements());
         response.put("totalPages", page.getTotalPages());
-
-        System.out.println("------ ------");
-            System.out.println(response);
-        System.out.println("------ ------");
 
         return ResponseEntity.ok(response);
     }
@@ -98,21 +104,15 @@ public class UsersResource {
             ObjectMapper mapper = new ObjectMapper();
             RestUser restUser = mapper.readValue(userJson, RestUser.class);
 
-
             // Gérer l'image
             if (imageFile != null && !imageFile.isEmpty()) {
-                // validation type/extension/taille ici (déjà vu)
-                String fileName = UUID.randomUUID() + "_" + imageFile.getOriginalFilename();
-                Path uploadPath = Paths.get("uploads/" + fileName);
-                Files.createDirectories(uploadPath.getParent());
-                Files.write(uploadPath, imageFile.getBytes());
-
+                String imagePath = imageUploaderService.upload(imageFile, "users/avatars");
                 restUser = new RestUser(
                         restUser.publicId(),
                         restUser.firstName(),
                         restUser.lastName(),
                         restUser.email(),
-                        "/uploads/" + fileName, // nouvelle imageUrl
+                        imagePath,
                         restUser.authorities(),
                         restUser.password()
                 );
@@ -134,59 +134,56 @@ public class UsersResource {
                     .badRequest()
                     .body(Map.of("error", "User registration failed: " + e.getMessage()));
         }
-
     }
 
+
     @PatchMapping(value = "/update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Map<String, String>> updateUser(
+    public ResponseEntity<?> updateUser(
             @RequestParam("user") String userJson,
             @RequestParam(value = "imageUrl", required = false) MultipartFile imageFile
     ) {
-        Map<String, String> response = new HashMap<>();
-
+        System.out.println("imageFile.........");
+        System.out.println(imageFile);
         try {
             ObjectMapper mapper = new ObjectMapper();
             RestUser restUser = mapper.readValue(userJson, RestUser.class);
-            System.out.println("******************* on REST :");
-//            System.out.println(restUser.password());
+
             // Préparer le builder
             RestUserBuilder builder = RestUserBuilder.restUser()
                     .publicId(restUser.publicId())
                     .firstName(restUser.firstName())
                     .lastName(restUser.lastName())
                     .email(restUser.email())
-                    .authorities(restUser.authorities());
-                    //.password(restUser.password());
+                    .authorities(restUser.authorities())
+                    .password(restUser.password());
 
             // Ajouter authorities si non null
             if (restUser.authorities() != null) {
-                System.out.println("AUTHORITIES:" + restUser.authorities());
                 builder.authorities(restUser.authorities());
             } else {
-                System.out.println("AUTHORITIES IS NULL   :");
                 builder.authorities(Set.of()); // ou garder la valeur actuelle dans la DB
             }
 
+
             // Ajouter l'image si fournie
             if (imageFile != null && !imageFile.isEmpty()) {
-                String fileName = UUID.randomUUID() + "_" + imageFile.getOriginalFilename();
-                Path uploadPath = Paths.get("uploads/" + fileName);
-                Files.createDirectories(uploadPath.getParent());
-                Files.write(uploadPath, imageFile.getBytes());
+                String imagePath = imageUploaderService.upload(imageFile, "users/avatars");
+                builder.imageUrl(imagePath);
 
-                builder.imageUrl("/uploads/" + fileName);
             } else {
                 builder.imageUrl(restUser.imageUrl()); // garder l’ancienne image
             }
 
+            System.out.println("restUser image.........");
+            System.out.println(restUser.imageUrl());
+
             RestUser updatedUser = builder.build();
             usersApplicationService.updateUser(RestUser.to(updatedUser));
-            response.put("message", "User updated successfully");
-            return ResponseEntity.ok(response);
+//            response.put("message", "User updated successfully");
+            return ResponseEntity.ok(Map.of("user", updatedUser));
 
         } catch (Exception e) {
-            response.put("message", "User update failed: " + e.getMessage());
-            return ResponseEntity.badRequest().body(response);
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
 
     }

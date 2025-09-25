@@ -12,8 +12,8 @@ import java.util.stream.Stream;
 
 public enum Role {
   ADMIN,
-  AGENT_AUTHORITY,
-  SECRETARY,
+  EMPLOYE,
+  CAID,
   ANONYMOUS,
   UNKNOWN;
 

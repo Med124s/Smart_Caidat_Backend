@@ -153,12 +153,15 @@ public class UserCRUD {
 
         if (isAdmin) {
             userCreated.getAuthorities().add(
-                    AuthorityBuilder.authority().name(new AuthorityName("ROLE_AGENT_AUTHORITY")).build()
+                    AuthorityBuilder.authority().name(new AuthorityName("ROLE_EMPLOYE")).build()
             );
             userCreated.getAuthorities().add(
-                    AuthorityBuilder.authority().name(new AuthorityName("ROLE_SECRETARY")).build()
+                    AuthorityBuilder.authority().name(new AuthorityName("ROLE_CAID")).build()
             );
         }
+
+        System.out.println("ççççççççççççççççççççççç is ADMIN");
+        System.out.println(isAdmin);
 
         // Étape 2 : Connexion à Keycloak
         Keycloak keycloak = KeycloakBuilder.builder()
@@ -217,6 +220,11 @@ public class UserCRUD {
                 .map(authority -> authority.getName().name())
                 .collect(Collectors.toSet());
 
+
+        System.out.println("_____________roles");
+
+        System.out.println(requestedRoles);
+
         // Étape 8 : Filtrer les rôles à assigner
         List<RoleRepresentation> rolesToAssign = availableRoles.stream()
                 .filter(role -> requestedRoles.contains(role.getName()))
@@ -254,6 +262,7 @@ public class UserCRUD {
                 .username(adminUsername)
                 .password(adminPassword)
                 .grantType(OAuth2Constants.PASSWORD)
+
                 .build();
 
         // 🔍 Trouver l’utilisateur dans Keycloak (par email)
@@ -272,6 +281,7 @@ public class UserCRUD {
         kcUser.setFirstName(user.getFirstname().value());
         kcUser.setLastName(user.getLastName().value());
         kcUser.setEmail(user.getEmail().value());
+
         // ✅ Mettre à jour l’attribut imageUrl
 
 
@@ -306,26 +316,26 @@ public class UserCRUD {
         keycloak.realm(realm).users().get(keycloakUserId).roles().realmLevel().add(rolesToAdd);
 
 //        System.out.println("PASSWORD CHECKING RESULT:");
-//        if (user.getPassword() != null && user.getPassword().value() != null) {
-//            System.out.println("***************** TRUE PASS IS NOT NULL *****************");
-//            CredentialRepresentation newPasswordCred = new CredentialRepresentation();
-//            newPasswordCred.setTemporary(false); // false = mot de passe permanent
-//            newPasswordCred.setType(CredentialRepresentation.PASSWORD);
-//            newPasswordCred.setValue(user.getPassword().value());
-//
-//            keycloak.realm(realm)
-//                    .users()
-//                    .get(keycloakUserId)
-//                    .resetPassword(newPasswordCred);
-//        }
+        if (user.getPassword() != null && user.getPassword().value() != null) {
+            System.out.println("***************** TRUE PASS IS NOT NULL *****************");
+            CredentialRepresentation newPasswordCred = new CredentialRepresentation();
+            newPasswordCred.setTemporary(false); // false = mot de passe permanent
+            newPasswordCred.setType(CredentialRepresentation.PASSWORD);
+            newPasswordCred.setValue(user.getPassword().value());
+
+            keycloak.realm(realm)
+                    .users()
+                    .get(keycloakUserId)
+                    .resetPassword(newPasswordCred);
+        }
 
         // ✅ Utiliser le mot de passe venant du frontend
-//        String password = user.getPassword().value(); // méthode à ajouter dans ton domaine
-//        if (password == null || password.trim().isEmpty()) {
-//            throw new IllegalArgumentException("Le mot de passe est obligatoire");
-//        }
-//        String hashedPassword = passwordEncoder.encode(password);
-//        user.setPassword(new UserPassword(hashedPassword));
+        String password = user.getPassword().value(); // méthode à ajouter dans ton domaine
+        if (password == null || password.trim().isEmpty()) {
+            throw new IllegalArgumentException("Le mot de passe est obligatoire");
+        }
+        String hashedPassword = passwordEncoder.encode(password);
+        user.setPassword(new UserPassword(hashedPassword));
 
         // 🗃️ Enfin, mettre à jour dans la base de données locale
         User existingUser = existingUserOpt.get();
